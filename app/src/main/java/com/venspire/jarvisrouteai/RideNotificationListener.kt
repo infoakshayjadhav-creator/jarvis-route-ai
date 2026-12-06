@@ -1,0 +1,63 @@
+package com.venspire.jarvisrouteai
+
+import android.app.Notification
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import android.speech.tts.TextToSpeech
+import java.util.Locale
+
+class RideNotificationListener : NotificationListenerService(), TextToSpeech.OnInitListener {
+    private var speech: TextToSpeech? = null
+    private var ready = false
+    private val pending = ArrayDeque<String>()
+    private var lastSpoken = ""
+    private var lastSpokenAt = 0L
+
+    override fun onCreate() {
+        super.onCreate()
+        speech = TextToSpeech(applicationContext, this)
+    }
+
+    override fun onInit(status: Int) {
+        ready = status == TextToSpeech.SUCCESS
+        if (ready) {
+            speech?.language = Locale.getDefault()
+            while (pending.isNotEmpty()) speak(pending.removeFirst())
+        }
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val packageName = sbn.packageName ?: return
+        val appName = try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
+        } catch (_: Exception) {
+            return
+        }
+        val app = appName.lowercase(Locale.ROOT)
+        if (!app.contains("porter") && !app.contains("rapido") && !app.contains("uber")) return
+
+        val extras = sbn.notification.extras ?: return
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+        val body = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
+            ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString()?.trim().orEmpty()
+        if (title.isBlank() && body.isBlank()) return
+
+        val message = "Bhai, $appName notification. $title. $body"
+        val now = System.currentTimeMillis()
+        if (message == lastSpoken && now - lastSpokenAt < 15000L) return
+        lastSpoken = message
+        lastSpokenAt = now
+        if (ready) speak(message) else if (pending.size < 5) pending.addLast(message)
+    }
+
+    private fun speak(message: String) {
+        speech?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "ride-notification")
+    }
+
+    override fun onDestroy() {
+        speech?.stop()
+        speech?.shutdown()
+        speech = null
+        super.onDestroy()
+    }
+}
