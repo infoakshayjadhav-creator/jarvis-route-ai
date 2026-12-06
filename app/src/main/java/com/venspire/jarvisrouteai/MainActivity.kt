@@ -1,6 +1,9 @@
 package com.venspire.jarvisrouteai
 
 import android.os.Bundle
+import android.content.Intent
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
@@ -37,6 +40,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun JarvisDashboard() {
+    val context = LocalContext.current
     var mainApp by remember { mutableStateOf("Uber") }
     var start by remember { mutableStateOf("") }
     var destination by remember { mutableStateOf("") }
@@ -80,6 +84,19 @@ fun JarvisDashboard() {
                         Text(if (isOn) "SYSTEM ACTIVE" else "SYSTEM STANDBY", color = if (isOn) Neon else Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                     }
                     Text("PHASE 01", color = Muted, fontSize = 10.sp)
+                }
+
+                PanelCard {
+                    SectionHeading("00", "PHASE 02 • NOTIFICATION ACCESS", "Allow JARVIS to hear supported ride-app notifications")
+                    Text("This step only reads notifications and speaks their details. It does not accept orders automatically.", color = Muted, fontSize = 11.sp)
+                    Button(
+                        onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Blue, contentColor = Color.White)
+                    ) {
+                        Text("OPEN NOTIFICATION ACCESS", fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
+                    }
                 }
 
                 PanelCard {
