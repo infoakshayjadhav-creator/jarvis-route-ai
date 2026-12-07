@@ -21,7 +21,9 @@ class RideNotificationListener : NotificationListenerService(), TextToSpeech.OnI
     override fun onInit(status: Int) {
         ready = status == TextToSpeech.SUCCESS
         if (ready) {
-            speech?.language = Locale.getDefault()
+            // Prefer the Hindi (India) voice installed in the device's TTS engine.
+            speech?.language = Locale.forLanguageTag("hi-IN")
+            speech?.setSpeechRate(0.95f)
             while (pending.isNotEmpty()) speak(pending.removeFirst())
         }
     }
@@ -42,7 +44,7 @@ class RideNotificationListener : NotificationListenerService(), TextToSpeech.OnI
             ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString()?.trim().orEmpty()
         if (title.isBlank() && body.isBlank()) return
 
-        val message = "Bhai, $appName notification. $title. $body"
+        val message = "भाई, $appName का नोटिफिकेशन आया है। $title। $body"
         val now = System.currentTimeMillis()
         if (message == lastSpoken && now - lastSpokenAt < 15000L) return
         lastSpoken = message
