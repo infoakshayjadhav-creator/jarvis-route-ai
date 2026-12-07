@@ -44,6 +44,21 @@ class RideNotificationListener : NotificationListenerService(), TextToSpeech.OnI
             ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString()?.trim().orEmpty()
         if (title.isBlank() && body.isBlank()) return
 
+        // Filter only when the notification looks like a ride/order offer and exposes a fare.
+        // If the amount cannot be read reliably, leave the notification visible/audible.
+        val combinedText = "$title $body"
+        val lowerText = combinedText.lowercase(Locale.ROOT)
+        val looksLikeOffer = listOf("order", "ride", "pickup", "pick-up", "drop", "fare", "earning").any { lowerText.contains(it) }
+        val prefs = getSharedPreferences("jarvis_settings", MODE_PRIVATE)
+        val filterEnabled = prefs.getBoolean("fare_filter_enabled", true)
+        val minimumFare = prefs.getInt("minimum_fare", 100)
+        if (filterEnabled && looksLikeOffer) {
+            val fareMatch = Regex("""(?i)(?:fare|earning|trip amount|order amount)\\s*[:\\-]?\\s*(?:₹|rs\\.?\\s*)?([0-9][0-9,]*)|(?:₹|rs\\.?\\s*)([0-9][0-9,]*)""").find(combinedText)
+            val detectedFare = fareMatch?.groupValues?.drop(1)?.firstOrNull { it.isNotBlank() }
+                ?.replace(",", "")?.toIntOrNull()
+            if (detectedFare != null && detectedFare < minimumFare) return
+        }
+
         val message = "भाई, $appName का नोटिफिकेशन आया है। $title। $body"
         val now = System.currentTimeMillis()
         if (message == lastSpoken && now - lastSpokenAt < 15000L) return
