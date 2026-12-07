@@ -29,6 +29,8 @@ class RideNotificationListener : NotificationListenerService(), TextToSpeech.OnI
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val prefs = getSharedPreferences("jarvis_settings", MODE_PRIVATE)
+        if (!prefs.getBoolean("notification_voice_enabled", true)) return
         val packageName = sbn.packageName ?: return
         val appName = try {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
@@ -49,7 +51,6 @@ class RideNotificationListener : NotificationListenerService(), TextToSpeech.OnI
         val combinedText = "$title $body"
         val lowerText = combinedText.lowercase(Locale.ROOT)
         val looksLikeOffer = listOf("order", "ride", "pickup", "pick-up", "drop", "fare", "earning").any { lowerText.contains(it) }
-        val prefs = getSharedPreferences("jarvis_settings", MODE_PRIVATE)
         val filterEnabled = prefs.getBoolean("fare_filter_enabled", true)
         val minimumFare = prefs.getInt("minimum_fare", 100)
         if (filterEnabled && looksLikeOffer) {
