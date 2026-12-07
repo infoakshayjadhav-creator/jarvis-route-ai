@@ -47,6 +47,9 @@ fun JarvisDashboard() {
     var radius by remember { mutableFloatStateOf(5f) }
     var isOn by remember { mutableStateOf(false) }
     var activeOrders by remember { mutableIntStateOf(0) }
+    val settings = remember { context.getSharedPreferences("jarvis_settings", android.content.Context.MODE_PRIVATE) }
+    var fareFilterEnabled by remember { mutableStateOf(settings.getBoolean("fare_filter_enabled", true)) }
+    var minimumFareText by remember { mutableStateOf(settings.getInt("minimum_fare", 100).toString()) }
 
     MaterialTheme(colorScheme = darkColorScheme(
         primary = Neon, secondary = Blue, background = Bg, surface = Panel,
@@ -139,6 +142,45 @@ fun JarvisDashboard() {
                         Text("1 KM", color = Muted, fontSize = 10.sp)
                         Text("10 KM", color = Muted, fontSize = 10.sp)
                     }
+                }
+
+                PanelCard {
+                    SectionHeading("01A", "MINIMUM ORDER AMOUNT", "Ignore low-fare offers when a fare is clearly shown")
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("AMOUNT FILTER", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(if (fareFilterEnabled) "Below minimum: stay silent" else "Amount filter is disabled", color = Muted, fontSize = 11.sp)
+                        }
+                        Switch(
+                            checked = fareFilterEnabled,
+                            onCheckedChange = {
+                                fareFilterEnabled = it
+                                settings.edit().putBoolean("fare_filter_enabled", it).apply()
+                            },
+                            colors = SwitchDefaults.colors(checkedThumbColor = Bg, checkedTrackColor = Neon)
+                        )
+                    }
+                    OutlinedTextField(
+                        value = minimumFareText,
+                        onValueChange = { value ->
+                            val digits = value.filter { it.isDigit() }.take(5)
+                            minimumFareText = digits
+                            digits.toIntOrNull()?.let { amount ->
+                                if (amount > 0) settings.edit().putInt("minimum_fare", amount).apply()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("MINIMUM FARE (₹)") },
+                        placeholder = { Text("100") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = fieldColors()
+                    )
+                    Text("Default ₹100. Only clearly detected order-fare amounts below this limit are ignored. If fare is not readable, JARVIS will not assume it is low.", color = Muted, fontSize = 10.sp)
                 }
 
                 PanelCard {
