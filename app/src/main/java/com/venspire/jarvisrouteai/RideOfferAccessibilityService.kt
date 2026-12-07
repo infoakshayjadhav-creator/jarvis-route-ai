@@ -50,7 +50,6 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
         if (visibleText == lastText && now - lastSpokenAt < 10000L) return
         if (now - lastSpokenAt < 1800L) return
 
-        val prefs = getSharedPreferences("jarvis_settings", MODE_PRIVATE)
         if (prefs.getBoolean("fare_filter_enabled", true)) {
             val minimumFare = prefs.getInt("minimum_fare", 100)
             val fare = findFare(visibleText)
