@@ -24,12 +24,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Bg = Color(0xFF070B14)
-private val Panel = Color(0xFF111A2A)
-private val Panel2 = Color(0xFF17243A)
-private val Neon = Color(0xFF32E6D0)
-private val Blue = Color(0xFF548BFF)
-private val Muted = Color(0xFF8FA2BC)
+private val Bg = Color(0xFF061126)
+private val Panel = Color(0xFF0D1D38)
+private val Panel2 = Color(0xFF142B50)
+private val Neon = Color(0xFF168BFF)
+private val Blue = Color(0xFF3AA6FF)
+private val Muted = Color(0xFF9CB4D4)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,7 +68,7 @@ fun JarvisDashboard() {
                     }
                     Box(
                         Modifier.size(58.dp).clip(CircleShape)
-                            .background(Brush.radialGradient(listOf(Color(0xFF245C70), Color(0xFF102234), Bg))),
+                            .background(Brush.radialGradient(listOf(Color(0xFF1B5CA8), Color(0xFF10284B), Bg))),
                         contentAlignment = Alignment.Center
                     ) {
                         Text("J", color = Neon, fontSize = 30.sp, fontWeight = FontWeight.Light)
@@ -77,7 +77,7 @@ fun JarvisDashboard() {
 
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                        .background(if (isOn) Color(0xFF10352F) else Color(0xFF182338))
+                        .background(if (isOn) Color(0xFF102F59) else Color(0xFF182338))
                         .padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -111,7 +111,7 @@ fun JarvisDashboard() {
                                 onClick = { mainApp = app },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(11.dp),
-                                color = if (selected) Color(0xFF123C43) else Panel2,
+                                color = if (selected) Color(0xFF123E75) else Panel2,
                                 border = BorderStroke(1.dp, if (selected) Neon else Color(0xFF293951))
                             ) {
                                 Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -137,7 +137,7 @@ fun JarvisDashboard() {
                         Text("EXTRA ORDER RADIUS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                         Text("${radius.toInt()} KM", color = Neon, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
-                    Slider(value = radius, onValueChange = { radius = it }, valueRange = 1f..10f, colors = SliderDefaults.colors(thumbColor = Neon, activeTrackColor = Neon, inactiveTrackColor = Color(0xFF304158)))
+                    Slider(value = radius, onValueChange = { radius = it }, valueRange = 1f..10f, colors = SliderDefaults.colors(thumbColor = Neon, activeTrackColor = Neon, inactiveTrackColor = Color(0xFF304F78)))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("1 KM", color = Muted, fontSize = 10.sp)
                         Text("10 KM", color = Muted, fontSize = 10.sp)
@@ -194,7 +194,7 @@ fun JarvisDashboard() {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         repeat(3) { index ->
-                            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(if (index < activeOrders) Neon else Color(0xFF2A3A50)))
+                            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(if (index < activeOrders) Neon else Color(0xFF29466B)))
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
@@ -214,7 +214,7 @@ fun JarvisDashboard() {
                             Text(if (isOn) "JARVIS IS ONLINE" else "JARVIS IS OFFLINE", color = if (isOn) Neon else Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             Text(if (isOn) "Ready state enabled" else "Waiting for your command", color = Muted, fontSize = 11.sp)
                         }
-                        Box(Modifier.size(42.dp).clip(CircleShape).background(if (isOn) Color(0xFF12473F) else Panel2), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(42.dp).clip(CircleShape).background(if (isOn) Color(0xFF123E75) else Panel2), contentAlignment = Alignment.Center) {
                             Text(if (isOn) "ON" else "OFF", color = if (isOn) Neon else Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -248,7 +248,7 @@ private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(19.dp),
         colors = CardDefaults.cardColors(containerColor = Panel),
-        border = BorderStroke(1.dp, Color(0xFF26364D)),
+        border = BorderStroke(1.dp, Color(0xFF29466B)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp), content = content)
