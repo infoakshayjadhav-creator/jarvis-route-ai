@@ -56,6 +56,7 @@ fun JarvisDashboard() {
     val settings = remember { context.getSharedPreferences("jarvis_settings", android.content.Context.MODE_PRIVATE) }
     var fareFilterEnabled by remember { mutableStateOf(settings.getBoolean("fare_filter_enabled", true)) }
     var notificationVoiceEnabled by remember { mutableStateOf(settings.getBoolean("notification_voice_enabled", true)) }
+    var offerVoiceEnabled by remember { mutableStateOf(settings.getBoolean("offer_voice_enabled", true)) }
     var minimumFareText by remember { mutableStateOf(settings.getInt("minimum_fare", 100).toString()) }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Electric, secondary = Royal, background = Bg, surface = Panel, onPrimary = White, onBackground = White, onSurface = White)) {
@@ -177,6 +178,16 @@ fun JarvisDashboard() {
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
+                            Text("Offer card voice alerts", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Screen par dikhne wale order offers ko bolkar bataye", color = Muted, fontSize = 10.sp)
+                        }
+                        Switch(checked = offerVoiceEnabled, onCheckedChange = {
+                            offerVoiceEnabled = it
+                            settings.edit().putBoolean("offer_voice_enabled", it).apply()
+                        }, colors = SwitchDefaults.colors(checkedThumbColor = Bg, checkedTrackColor = Electric))
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
                             Text("Minimum fare filter", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Text("Below this amount, stay silent", color = Muted, fontSize = 10.sp)
                         }
@@ -198,6 +209,9 @@ fun JarvisDashboard() {
                     )
                     OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, PanelEdge)) {
                         Text("OPEN NOTIFICATION ACCESS", color = Pale, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, PanelEdge)) {
+                        Text("OPEN ACCESSIBILITY SETTINGS", color = Pale, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Text("Notifications are read aloud only. Automatic order acceptance and route matching are not active yet.", color = Muted, fontSize = 10.sp)
                 }
