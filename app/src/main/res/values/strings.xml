@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Reads visible Porter, Rapido and Uber ride-offer details aloud in Hindi. It does not accept orders.</string>
+</resources>
