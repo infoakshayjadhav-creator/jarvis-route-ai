@@ -1,6 +1,8 @@
 package com.venspire.jarvisrouteai
 
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
