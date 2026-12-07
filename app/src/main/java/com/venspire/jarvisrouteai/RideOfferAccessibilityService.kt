@@ -84,13 +84,13 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
     private fun looksLikeOffer(text: String): Boolean {
         val t = text.lowercase(Locale.ROOT)
         val hasFare = t.contains("₹") || t.contains("rs.") || t.contains("inr") ||
-            Regex("""\\b[0-9]{2,5}\\s*(?:rs|rupees)\\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)
+            Regex("""\b[0-9]{2,5}\s*(?:rs|rupees)\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)
         val hasRouteWords = listOf("pickup", "pick up", "pick-up", "drop", "from", "to", "कहाँ", "पिकअप").any { t.contains(it) }
         return hasFare || hasRouteWords
     }
 
     private fun findFare(text: String): Int? {
-        val match = Regex("""(?:₹|rs\\.?\\s*|inr\\s*)([0-9][0-9,]*)""", RegexOption.IGNORE_CASE).find(text)
+        val match = Regex("""(?:₹|rs\.?\s*|inr\s*)([0-9][0-9,]*)""", RegexOption.IGNORE_CASE).find(text)
             ?: return null
         return match.groupValues[1].replace(",", "").toIntOrNull()
     }
