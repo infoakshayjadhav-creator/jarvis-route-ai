@@ -47,16 +47,30 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun JarvisDashboard() {
     val context = LocalContext.current
-    var mainApp by remember { mutableStateOf("Rapido") }
-    var start by remember { mutableStateOf("Panvel") }
-    var destination by remember { mutableStateOf("Thane") }
-    var radius by remember { mutableFloatStateOf(5f) }
-    var isOn by remember { mutableStateOf(false) }
-    var activeOrders by remember { mutableIntStateOf(1) }
     val settings = remember { context.getSharedPreferences("jarvis_settings", android.content.Context.MODE_PRIVATE) }
+    var mainApp by remember { mutableStateOf(settings.getString("main_app", "Rapido") ?: "Rapido") }
+    var start by remember { mutableStateOf(settings.getString("route_start", "Panvel") ?: "Panvel") }
+    var destination by remember { mutableStateOf(settings.getString("route_destination", "Thane") ?: "Thane") }
+    var radius by remember { mutableFloatStateOf(settings.getFloat("route_radius", 5f)) }
+    var isOn by remember { mutableStateOf(settings.getBoolean("jarvis_enabled", false)) }
+    var activeOrders by remember { mutableIntStateOf(settings.getInt("active_orders", 1)) }
     var fareFilterEnabled by remember { mutableStateOf(settings.getBoolean("fare_filter_enabled", true)) }
     var offerVoiceEnabled by remember { mutableStateOf(settings.getBoolean("offer_voice_enabled", true)) }
     var minimumFareText by remember { mutableStateOf(settings.getInt("minimum_fare", 100).toString()) }
+
+    LaunchedEffect(mainApp, start, destination, radius, isOn, activeOrders, fareFilterEnabled, offerVoiceEnabled, minimumFareText) {
+        settings.edit()
+            .putString("main_app", mainApp)
+            .putString("route_start", start)
+            .putString("route_destination", destination)
+            .putFloat("route_radius", radius)
+            .putBoolean("jarvis_enabled", isOn)
+            .putInt("active_orders", activeOrders)
+            .putBoolean("fare_filter_enabled", fareFilterEnabled)
+            .putBoolean("offer_voice_enabled", offerVoiceEnabled)
+            .putInt("minimum_fare", minimumFareText.toIntOrNull() ?: 100)
+            .apply()
+    }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Electric, secondary = Royal, background = Bg, surface = Panel, onPrimary = White, onBackground = White, onSurface = White)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF061B42), Bg, Color(0xFF010611))))) {
