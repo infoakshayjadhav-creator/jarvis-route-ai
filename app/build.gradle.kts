@@ -10,8 +10,9 @@ android {
         applicationId = "com.venspire.jarvisrouteai"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // GitHub Actions run number increases for every build; keep local builds valid too.
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1)
+        versionName = "0.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "local"}"
     }
     buildFeatures { compose = true }
     compileOptions {
