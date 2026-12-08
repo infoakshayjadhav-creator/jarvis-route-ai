@@ -166,9 +166,6 @@ fun JarvisDashboard() {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFF06152D)).borderGlow(Color(0xFF163C69)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("QUICK SETTINGS", color = Pale, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        }, colors = SwitchDefaults.colors(checkedThumbColor = Bg, checkedTrackColor = Electric))
-                    }
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Accepted order voice confirmation", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Text("Sirf order confirm hone par Hindi voice message", color = Muted, fontSize = 10.sp)
