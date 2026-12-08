@@ -120,10 +120,10 @@ fun JarvisDashboard() {
                 // Fare + active orders
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     StatCard("₹", "MINIMUM FARE", "₹${minimumFareText.ifBlank { "100" }}", Modifier.weight(1f), Color(0xFF06A9FF))
-                    StatCard("▤", "ACTIVE ORDERS", "%02d / 03".format(activeOrders), Modifier.weight(1f), Color(0xFF168BFF))
+                    StatCard("▤", "ACTIVE ORDERS", "%02d".format(activeOrders), Modifier.weight(1f), Color(0xFF168BFF))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { if (activeOrders < 3) activeOrders++ }, enabled = activeOrders < 3, modifier = Modifier.weight(1f), border = BorderStroke(1.dp, PanelEdge), contentPadding = PaddingValues(5.dp)) { Text("+ ADD ORDER", color = Pale, fontSize = 10.sp) }
+                    OutlinedButton(onClick = { activeOrders++ }, modifier = Modifier.weight(1f), border = BorderStroke(1.dp, PanelEdge), contentPadding = PaddingValues(5.dp)) { Text("+ ADD ORDER", color = Pale, fontSize = 10.sp) }
                     OutlinedButton(onClick = { if (activeOrders > 0) activeOrders-- }, enabled = activeOrders > 0, modifier = Modifier.weight(1f), border = BorderStroke(1.dp, PanelEdge), contentPadding = PaddingValues(5.dp)) { Text("ORDER DONE", color = Pale, fontSize = 10.sp) }
                 }
 
