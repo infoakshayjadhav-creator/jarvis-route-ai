@@ -55,7 +55,7 @@ fun JarvisDashboard() {
     var activeOrders by remember { mutableIntStateOf(1) }
     val settings = remember { context.getSharedPreferences("jarvis_settings", android.content.Context.MODE_PRIVATE) }
     var fareFilterEnabled by remember { mutableStateOf(settings.getBoolean("fare_filter_enabled", true)) }
-    var notificationVoiceEnabled by remember { mutableStateOf(settings.getBoolean("notification_voice_enabled", true)) }
+    var notificationVoiceEnabled by remember { mutableStateOf(false) }
     var offerVoiceEnabled by remember { mutableStateOf(settings.getBoolean("offer_voice_enabled", true)) }
     var minimumFareText by remember { mutableStateOf(settings.getInt("minimum_fare", 100).toString()) }
 
@@ -178,8 +178,8 @@ fun JarvisDashboard() {
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Offer card voice alerts", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text("Screen par dikhne wale order offers ko bolkar bataye", color = Muted, fontSize = 10.sp)
+                            Text("Accepted order voice confirmation", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Sirf order confirm hone par Hindi voice message", color = Muted, fontSize = 10.sp)
                         }
                         Switch(checked = offerVoiceEnabled, onCheckedChange = {
                             offerVoiceEnabled = it
@@ -207,13 +207,10 @@ fun JarvisDashboard() {
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Electric, unfocusedBorderColor = PanelEdge, focusedLabelColor = Electric, unfocusedLabelColor = Muted, focusedTextColor = White, unfocusedTextColor = White, cursorColor = Electric)
                     )
-                    OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, PanelEdge)) {
-                        Text("OPEN NOTIFICATION ACCESS", color = Pale, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
                     OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, PanelEdge)) {
                         Text("OPEN ACCESSIBILITY SETTINGS", color = Pale, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text("Notifications are read aloud only. Automatic order acceptance and route matching are not active yet.", color = Muted, fontSize = 10.sp)
+                    Text("General phone notifications are never read. Automatic order acceptance and route matching are still under development.", color = Muted, fontSize = 10.sp)
                 }
                 Spacer(Modifier.height(10.dp))
             }
