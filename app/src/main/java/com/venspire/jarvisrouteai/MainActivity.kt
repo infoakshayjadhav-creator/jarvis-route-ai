@@ -55,7 +55,6 @@ fun JarvisDashboard() {
     var activeOrders by remember { mutableIntStateOf(1) }
     val settings = remember { context.getSharedPreferences("jarvis_settings", android.content.Context.MODE_PRIVATE) }
     var fareFilterEnabled by remember { mutableStateOf(settings.getBoolean("fare_filter_enabled", true)) }
-    var notificationVoiceEnabled by remember { mutableStateOf(false) }
     var offerVoiceEnabled by remember { mutableStateOf(settings.getBoolean("offer_voice_enabled", true)) }
     var minimumFareText by remember { mutableStateOf(settings.getInt("minimum_fare", 100).toString()) }
 
