@@ -46,13 +46,7 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
         if (now - lastSpokenAt < 3500L) return
         lastText = visibleText
         lastSpokenAt = now
-        val appName = when {
-            pkg.contains("porter", ignoreCase = true) -> "Porter"
-            pkg.contains("rapido", ignoreCase = true) -> "Rapido"
-            pkg.contains("uber", ignoreCase = true) -> "Uber"
-            else -> getAppLabel(pkg)
-        }
-        val message = "भाई, $appName का ऑर्डर कन्फर्म हो गया है। $visibleText"
+        val message = "भाई, ऑर्डर कन्फर्म हो गया है।"
         if (ttsReady) speech?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "accepted-order-confirmation")
     }
 
@@ -70,11 +64,12 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
     private fun isAcceptanceConfirmation(text: String): Boolean {
         val t = text.lowercase(Locale.ROOT)
         val confirmations = listOf(
-            "order accepted", "ride accepted", "booking confirmed", "trip confirmed",
-            "order confirmed", "you got the order", "you got a ride",
-            "captain assigned", "driver assigned", "ride is confirmed",
-            "ऑर्डर स्वीकार", "ऑर्डर कन्फर्म", "बुकिंग कन्फर्म",
-            "राइड कन्फर्म", "ट्रिप कन्फर्म", "ऑर्डर मिल गया"
+            "your order has been accepted", "order accepted successfully",
+            "booking confirmed", "trip confirmed", "order confirmed",
+            "ride confirmed", "ride is confirmed",
+            "ऑर्डर स्वीकार कर लिया गया", "ऑर्डर कन्फर्म हो गया",
+            "बुकिंग कन्फर्म हो गई", "राइड कन्फर्म हो गई",
+            "ट्रिप कन्फर्म हो गई"
         )
         return confirmations.any { t.contains(it) }
     }
