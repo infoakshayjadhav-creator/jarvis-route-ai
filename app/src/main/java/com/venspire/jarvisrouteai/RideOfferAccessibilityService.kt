@@ -6,10 +6,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 
-/**
- * Reads visible ride-offer cards from supported ride apps when their UI exposes
- * accessible text. It does not tap buttons or accept orders.
- */
+/** Announces only a visible acceptance confirmation from Porter, Rapido or Uber. */
 class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnInitListener {
     private var speech: TextToSpeech? = null
     private var ttsReady = false
@@ -36,7 +33,6 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
             event.eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
             event.eventType != AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED) return
-
         val prefs = getSharedPreferences("jarvis_settings", MODE_PRIVATE)
         if (!prefs.getBoolean("offer_voice_enabled", true)) return
         val root = rootInActiveWindow ?: return
@@ -44,18 +40,10 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
         collectVisibleText(root, parts, 0)
         root.recycle()
         val visibleText = parts.joinToString(". ").trim()
-        if (visibleText.length < 12 || !looksLikeOffer(visibleText)) return
-
+        if (visibleText.length < 8 || !isAcceptanceConfirmation(visibleText)) return
         val now = System.currentTimeMillis()
-        if (visibleText == lastText && now - lastSpokenAt < 10000L) return
-        if (now - lastSpokenAt < 1800L) return
-
-        if (prefs.getBoolean("fare_filter_enabled", true)) {
-            val minimumFare = prefs.getInt("minimum_fare", 100)
-            val fare = findFare(visibleText)
-            if (fare != null && fare < minimumFare) return
-        }
-
+        if (visibleText == lastText && now - lastSpokenAt < 20000L) return
+        if (now - lastSpokenAt < 3500L) return
         lastText = visibleText
         lastSpokenAt = now
         val appName = when {
@@ -64,36 +52,31 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
             pkg.contains("uber", ignoreCase = true) -> "Uber"
             else -> getAppLabel(pkg)
         }
-        val message = "भाई, $appName का ऑर्डर ऑफर आया है। $visibleText"
-        if (ttsReady) speech?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "ride-offer")
+        val message = "भाई, $appName का ऑर्डर कन्फर्म हो गया है। $visibleText"
+        if (ttsReady) speech?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "accepted-order-confirmation")
     }
 
     private fun isSupportedRideApp(pkg: String): Boolean {
         val p = pkg.lowercase(Locale.ROOT)
         if (p.contains("porter") || p.contains("rapido") || p.contains("uber")) return true
-        return getAppLabel(pkg).lowercase(Locale.ROOT).let {
-            it.contains("porter") || it.contains("rapido") || it.contains("uber")
-        }
+        val label = getAppLabel(pkg).lowercase(Locale.ROOT)
+        return label.contains("porter") || label.contains("rapido") || label.contains("uber")
     }
 
     private fun getAppLabel(pkg: String): String = try {
         packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
-    } catch (_: Exception) {
-        "Ride app"
-    }
+    } catch (_: Exception) { "Ride app" }
 
-    private fun looksLikeOffer(text: String): Boolean {
+    private fun isAcceptanceConfirmation(text: String): Boolean {
         val t = text.lowercase(Locale.ROOT)
-        val hasFare = t.contains("₹") || t.contains("rs.") || t.contains("inr") ||
-            Regex("""\b[0-9]{2,5}\s*(?:rs|rupees)\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)
-        val hasRouteWords = listOf("pickup", "pick up", "pick-up", "drop", "from", "to", "कहाँ", "पिकअप").any { t.contains(it) }
-        return hasFare || hasRouteWords
-    }
-
-    private fun findFare(text: String): Int? {
-        val match = Regex("""(?:₹|rs\.?\s*|inr\s*)([0-9][0-9,]*)""", RegexOption.IGNORE_CASE).find(text)
-            ?: return null
-        return match.groupValues[1].replace(",", "").toIntOrNull()
+        val confirmations = listOf(
+            "order accepted", "ride accepted", "booking confirmed", "trip confirmed",
+            "order confirmed", "you got the order", "you got a ride",
+            "captain assigned", "driver assigned", "ride is confirmed",
+            "ऑर्डर स्वीकार", "ऑर्डर कन्फर्म", "बुकिंग कन्फर्म",
+            "राइड कन्फर्म", "ट्रिप कन्फर्म", "ऑर्डर मिल गया"
+        )
+        return confirmations.any { t.contains(it) }
     }
 
     private fun collectVisibleText(node: AccessibilityNodeInfo, out: MutableSet<String>, depth: Int) {
@@ -108,7 +91,6 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
     }
 
     override fun onInterrupt() {}
-
     override fun onDestroy() {
         speech?.stop()
         speech?.shutdown()
