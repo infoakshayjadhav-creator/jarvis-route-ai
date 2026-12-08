@@ -34,6 +34,7 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
             event.eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
             event.eventType != AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED) return
         val prefs = getSharedPreferences("jarvis_settings", MODE_PRIVATE)
+        if (!prefs.getBoolean("jarvis_enabled", false)) return
         if (!prefs.getBoolean("offer_voice_enabled", true)) return
         val root = rootInActiveWindow ?: return
         val parts = LinkedHashSet<String>()
