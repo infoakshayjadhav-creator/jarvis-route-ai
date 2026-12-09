@@ -58,6 +58,17 @@ fun JarvisDashboard() {
     var fareFilterEnabled by remember { mutableStateOf(settings.getBoolean("fare_filter_enabled", true)) }
     var offerVoiceEnabled by remember { mutableStateOf(settings.getBoolean("offer_voice_enabled", true)) }
     var minimumFareText by remember { mutableStateOf(settings.getInt("minimum_fare", 100).toString()) }
+    var detectedApp by remember { mutableStateOf(settings.getString("detected_offer_app", "") ?: "") }
+    var detectedPickup by remember { mutableStateOf(settings.getString("detected_offer_pickup", "") ?: "") }
+    var detectedDrop by remember { mutableStateOf(settings.getString("detected_offer_drop", "") ?: "") }
+    var detectedFare by remember { mutableStateOf(settings.getString("detected_offer_fare", "") ?: "") }
+    fun refreshDetectedOffer() {
+        detectedApp = settings.getString("detected_offer_app", "") ?: ""
+        detectedPickup = settings.getString("detected_offer_pickup", "") ?: ""
+        detectedDrop = settings.getString("detected_offer_drop", "") ?: ""
+        detectedFare = settings.getString("detected_offer_fare", "") ?: ""
+    }
+
 
     LaunchedEffect(mainApp, start, destination, pickupRadius, dropRadius, isOn, activeOrders, fareFilterEnabled, offerVoiceEnabled, minimumFareText) {
         settings.edit()
@@ -196,6 +207,28 @@ fun JarvisDashboard() {
                     Box(Modifier.width(55.dp).height(1.dp).background(PanelEdge))
                     Text("  Drive Smart • Earn Better  ", color = Pale, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Box(Modifier.width(55.dp).height(1.dp).background(PanelEdge))
+                }
+
+
+                // Latest offer detected from a supported ride-app screen
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel)
+                        .borderGlow(Color(0xFF1B579B)).padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("OFFER DETECTION TEST", color = Pale, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                    if (detectedApp.isNotBlank()) {
+                        Text("App: $detectedApp", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("Pickup: $detectedPickup", color = White, fontSize = 12.sp)
+                        Text("Drop: $detectedDrop", color = White, fontSize = 12.sp)
+                        Text("Fare: $detectedFare", color = Electric, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                    } else {
+                        Text("Abhi koi complete offer identify nahi hua.", color = Muted, fontSize = 12.sp)
+                    }
+                    OutlinedButton(onClick = { refreshDetectedOffer() }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, PanelEdge)) {
+                        Text("REFRESH DETECTED OFFER", color = Pale, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text("Test mode: JARVIS offer details pehchanne ki koshish karega. Abhi automatic accept nahi karega.", color = Muted, fontSize = 10.sp)
                 }
 
                 // Compact settings retained from previous build
