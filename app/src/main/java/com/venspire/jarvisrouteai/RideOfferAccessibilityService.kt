@@ -124,14 +124,34 @@ class RideOfferAccessibilityService : AccessibilityService(), TextToSpeech.OnIni
 
     private fun isAcceptanceConfirmation(text: String): Boolean {
         val t = text.lowercase(Locale.ROOT)
-        return listOf(
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+        // Speak only on explicit post-acceptance/confirmation wording.
+        // Do not treat offer cards, fares, or generic pickup/drop text as acceptance.
+        val acceptedPhrases = listOf(
             "your order has been accepted", "order accepted successfully",
-            "booking confirmed", "trip confirmed", "order confirmed",
-            "ride confirmed", "ride is confirmed",
+            "you have accepted the ride", "you accepted the ride",
+            "ride accepted", "booking accepted", "booking confirmed",
+            "trip confirmed", "order confirmed", "ride confirmed",
+            "ride is confirmed", "ride booked", "booking successful",
+            "you got a ride", "ride request accepted",
             "ऑर्डर स्वीकार कर लिया गया", "ऑर्डर कन्फर्म हो गया",
             "बुकिंग कन्फर्म हो गई", "राइड कन्फर्म हो गई",
-            "ट्रिप कन्फर्म हो गई"
+            "ट्रिप कन्फर्म हो गई", "राइड स्वीकार हो गई",
+            "बुकिंग स्वीकार हो गई"
+        )
+        if (acceptedPhrases.any { t.contains(it) }) return true
+
+        // Some app versions show a short accepted-state screen rather than a sentence.
+        val hasAcceptedWord = listOf(
+            "accepted", "confirmed", "booked", "स्वीकार", "कन्फर्म", "पुष्टि"
         ).any { t.contains(it) }
+        val hasRideContext = listOf(
+            "ride", "booking", "trip", "captain", "pickup", "drop",
+            "राइड", "बुकिंग", "ट्रिप", "पिकअप", "ड्रॉप"
+        ).any { t.contains(it) }
+        return hasAcceptedWord && hasRideContext
     }
 
     private fun collectVisibleText(node: AccessibilityNodeInfo, out: MutableSet<String>, depth: Int) {
