@@ -16,15 +16,16 @@ android {
         versionName = "0.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "local"}"
     }
 
-    // A persistent keystore keeps the signing certificate identical across CI builds.
+    // The saved keystore is PKCS12. PKCS12 uses the store password for its private key.
     signingConfigs {
         create("release") {
             val keystorePath = System.getenv("JARVIS_KEYSTORE_PATH")
             if (!keystorePath.isNullOrBlank()) {
+                val password = System.getenv("JARVIS_KEYSTORE_PASSWORD")
                 storeFile = file(keystorePath)
-                storePassword = System.getenv("JARVIS_KEYSTORE_PASSWORD")
+                storePassword = password
                 keyAlias = System.getenv("JARVIS_KEY_ALIAS")
-                keyPassword = System.getenv("JARVIS_KEY_PASSWORD")
+                keyPassword = password
             }
         }
     }
