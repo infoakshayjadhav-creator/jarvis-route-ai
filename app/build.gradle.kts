@@ -23,6 +23,7 @@ android {
             if (!keystorePath.isNullOrBlank()) {
                 val password = System.getenv("JARVIS_KEYSTORE_PASSWORD")
                 storeFile = file(keystorePath)
+                storeType = "PKCS12"
                 storePassword = password
                 keyAlias = System.getenv("JARVIS_KEY_ALIAS")
                 keyPassword = password
