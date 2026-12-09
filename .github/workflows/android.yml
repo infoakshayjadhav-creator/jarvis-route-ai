@@ -20,28 +20,12 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Restore persistent signing key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.JARVIS_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.JARVIS_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.JARVIS_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.JARVIS_KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "Missing signing secrets. Add all four JARVIS signing secrets in GitHub Settings."
-            exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/jarvis-release.jks"
-          echo "JARVIS_KEYSTORE_PATH=$RUNNER_TEMP/jarvis-release.jks" >> "$GITHUB_ENV"
-          echo "JARVIS_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "JARVIS_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "JARVIS_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
-      - name: Build signed release APK
-        run: gradle --no-daemon assembleRelease
+      - name: Build installable debug APK
+        run: gradle --no-daemon assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-route-ai-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          name: jarvis-route-ai-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
