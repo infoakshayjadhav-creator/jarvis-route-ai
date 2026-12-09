@@ -51,19 +51,21 @@ fun JarvisDashboard() {
     var mainApp by remember { mutableStateOf(settings.getString("main_app", "Rapido") ?: "Rapido") }
     var start by remember { mutableStateOf(settings.getString("route_start", "Panvel") ?: "Panvel") }
     var destination by remember { mutableStateOf(settings.getString("route_destination", "Thane") ?: "Thane") }
-    var radius by remember { mutableFloatStateOf(settings.getFloat("route_radius", 5f)) }
+    var pickupRadius by remember { mutableFloatStateOf(settings.getFloat("pickup_radius", 5f)) }
+    var dropRadius by remember { mutableFloatStateOf(settings.getFloat("drop_radius", 5f)) }
     var isOn by remember { mutableStateOf(settings.getBoolean("jarvis_enabled", false)) }
     var activeOrders by remember { mutableIntStateOf(settings.getInt("active_orders", 1)) }
     var fareFilterEnabled by remember { mutableStateOf(settings.getBoolean("fare_filter_enabled", true)) }
     var offerVoiceEnabled by remember { mutableStateOf(settings.getBoolean("offer_voice_enabled", true)) }
     var minimumFareText by remember { mutableStateOf(settings.getInt("minimum_fare", 100).toString()) }
 
-    LaunchedEffect(mainApp, start, destination, radius, isOn, activeOrders, fareFilterEnabled, offerVoiceEnabled, minimumFareText) {
+    LaunchedEffect(mainApp, start, destination, pickupRadius, dropRadius, isOn, activeOrders, fareFilterEnabled, offerVoiceEnabled, minimumFareText) {
         settings.edit()
             .putString("main_app", mainApp)
             .putString("route_start", start)
             .putString("route_destination", destination)
-            .putFloat("route_radius", radius)
+            .putFloat("pickup_radius", pickupRadius)
+            .putFloat("drop_radius", dropRadius)
             .putBoolean("jarvis_enabled", isOn)
             .putInt("active_orders", activeOrders)
             .putBoolean("fare_filter_enabled", fareFilterEnabled)
@@ -116,19 +118,39 @@ fun JarvisDashboard() {
                     }
                 }
 
-                // Radius control
+                // Independent pickup and drop route corridor controls
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp)).background(Panel)
                         .borderGlow(Color(0xFF1B579B)).padding(horizontal = 17.dp, vertical = 13.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("◎", color = Electric, fontSize = 26.sp)
-                        Spacer(Modifier.width(12.dp))
-                        Text("Route Radius", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text("${radius.toInt()} km", color = White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("◎", color = Electric, fontSize = 24.sp)
+                            Spacer(Modifier.width(10.dp))
+                            Text("Pickup Range", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("${pickupRadius.toInt()} km", color = White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        Slider(value = pickupRadius, onValueChange = { pickupRadius = it }, valueRange = 0f..10f, steps = 9, colors = SliderDefaults.colors(thumbColor = White, activeTrackColor = Electric, inactiveTrackColor = Color(0xFF244A7C)))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("0 km", color = Muted, fontSize = 10.sp)
+                            Text("10 km", color = Muted, fontSize = 10.sp)
+                        }
                     }
-                    Slider(value = radius, onValueChange = { radius = it }, valueRange = 1f..10f, colors = SliderDefaults.colors(thumbColor = White, activeTrackColor = Electric, inactiveTrackColor = Color(0xFF244A7C)))
+                    HorizontalDivider(color = PanelEdge.copy(alpha = 0.6f))
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("⚑", color = Electric, fontSize = 23.sp)
+                            Spacer(Modifier.width(10.dp))
+                            Text("Drop Range", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("${dropRadius.toInt()} km", color = White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        Slider(value = dropRadius, onValueChange = { dropRadius = it }, valueRange = 0f..10f, steps = 9, colors = SliderDefaults.colors(thumbColor = White, activeTrackColor = Electric, inactiveTrackColor = Color(0xFF244A7C)))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("0 km", color = Muted, fontSize = 10.sp)
+                            Text("10 km", color = Muted, fontSize = 10.sp)
+                        }
+                    }
                 }
 
                 // Fare + active orders
